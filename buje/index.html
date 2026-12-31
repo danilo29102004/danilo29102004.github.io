@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="description" content="Demostración: el cliente elige avería y hora, y el taller ve su agenda.">
+<meta property="og:title" content="Buje, citas online para un taller de bicicletas"><meta property="og:description" content="Demostración: el cliente elige avería y hora, y el taller ve su agenda."><meta property="og:type" content="website">
+<meta property="og:url" content="https://danilo29102004.github.io/buje/"><meta property="og:image" content="https://danilo29102004.github.io/img/buje.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<title>Buje, taller de bicicletas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/base.css" data-hoja="base.css">
+<link rel="stylesheet" href="css/web.css" data-hoja="web.css">
+<link rel="stylesheet" href="css/panel.css" data-hoja="panel.css">
+<style>#caja{display:contents}</style>
+</head>
+<body class="portada"><div style="position:relative;z-index:50;flex:none;height:36px;white-space:nowrap;background:#111;color:#fff;font:14px/36px system-ui,sans-serif;text-align:center">Demostración. Empresa inventada.</div><style>.portada .cabecera,.page-mainView .top:not(.back){top:36px}.page-mainView .flash{margin-top:36px}</style>
+<div id="caja"></div>
+<script src="js/agenda.js"></script>
+<script>
+// Lo propio de esta muestra: pedir cita y usar el panel, sin guardar nada fuera de esta página.
+window.Muestra = {
+    viva: false,
+    aviso: null,
+    buscar(ruta, paginas) {
+        const [camino, consulta] = ruta.split('?');
+        const q = new URLSearchParams(consulta);
+        const una = (r, mas) => paginas[r] && { ...paginas[r], ...mas };
+        let m;
+        if (camino === '/salir') return paginas['/'];
+        if ((m = camino.match(/^\/cita\/([1-9])$/))) return una(m[0], { rellenar: (r) => { r.querySelector('.principal').innerHTML = Agenda.calendario(+m[1], q); } });
+        if ((m = camino.match(/^\/cita\/([1-9])\/(.+)$/))) return una('/cita/' + m[1] + '/HORA', { rellenar: (r) => {
+            this.pedida = { servicio: +m[1], inicio: m[2] };
+            const [dia, hora] = r.querySelectorAll('.resumen dd');
+            dia.textContent = Agenda.largo(m[2]); hora.textContent = Agenda.hora(m[2]);
+            r.querySelector('.resumen dl + a').setAttribute('href', '/cita/' + m[1] + '?dia=' + m[2].slice(0, 10));
+        } });
+        if (camino === '/confirmada') return una(camino, { rellenar: (r) => this.confirmada(r) });
+        if (camino === '/panel') return una(camino, { rellenar: (r) => { r.querySelector('.agenda').innerHTML = Agenda.panel(/^\d{4}-\d\d-\d\d$/.test(q.get('dia')) ? q.get('dia') : Agenda.hoy()); } });
+        if (camino === '/panel/horario') return una(camino, { rellenar: (r) => {
+            const lista = [...r.querySelectorAll('.lista')].pop();
+            Agenda.festivosProximos().forEach(([nombre, dia], i) => { const li = lista.children[i]; li.querySelector('strong').textContent = nombre; li.querySelector('.tramo').firstChild.nodeValue = dia + ' '; li.querySelector('button').setAttribute('aria-label', 'Quitar ' + nombre); });
+        } });
+        if (camino === '/panel/citas') return una('/panel/citas/nueva', { titulo: 'Buscar citas', rellenar: (r) => { const h = r.querySelector('.hoja'); h.classList.add('ancha'); h.innerHTML = Agenda.resultados(q.get('q') || ''); r.querySelector('[name=q]').value = q.get('q') || ''; } });
+        if (camino === '/panel/citas/nueva') return una(camino, { rellenar: (r) => { if (q.get('inicio')) r.querySelector('[type=datetime-local]').value = q.get('inicio'); if (q.get('mecanico')) r.querySelector('[name*=mecanico]').value = q.get('mecanico'); } });
+        if ((m = camino.match(/^\/panel\/citas\/(\d+)$/))) {
+            const c = Agenda.buscarId(m[1]);
+            return c && una('/panel/citas/UNA', { titulo: 'Cita de ' + c.nombre, rellenar: (r) => {
+                const hoja = r.querySelector('.hoja'), f = hoja.querySelector('form.formulario'), editable = c.estado === 'confirmada';
+                hoja.querySelector('a').setAttribute('href', '/panel?dia=' + c.dia);
+                hoja.querySelector('h1').textContent = c.nombre;
+                const s = hoja.querySelector('.situacion'); s.className = 'situacion estado-' + c.estado; s.textContent = Agenda.ESTADOS[c.estado] + ', ' + Agenda.euros(c.precio);
+                hoja.querySelector('.pasar')?.remove(); s.insertAdjacentHTML('afterend', Agenda.botones(c));
+                const v = { servicio: c.servicio, inicio: c.dia + 'T' + c.hora, mecanico: c.mecanico, nombre: c.nombre, telefono: c.telefono, bici: c.bici, correo: c.correo, notas: c.notas };
+                for (const k in v) { const e = f.querySelector('[name="cita_panel[' + k + ']"]'); e.value = v[k]; e.disabled = !editable; }
+                f.querySelector('button.boton')?.remove();
+                if (editable) f.insertAdjacentHTML('beforeend', '<button class="boton">Guardar cambios</button>');
+            } });
+        }
+        return null;
+    },
+    alPoner(ruta, raiz, pagina) {
+        pagina.rellenar?.(raiz);
+        raiz.querySelectorAll('.hueco').forEach((p) => {
+            const h = Agenda.primerHueco(+p.parentElement.querySelector('a.boton').getAttribute('href').split('/').pop());
+            p.textContent = h ? 'Primer hueco: ' + Agenda.largo(h) + ', ' + Agenda.hora(h) : '';
+        });
+        if (ruta === '/entrar') { const e = raiz.querySelector('input[type=email], input[name*=usuario]'); const c = raiz.querySelector('input[type=password]'); if (e) e.value = 'taller@buje.example'; if (c) c.value = 'demo1234'; }
+        if (this.aviso) { const p = document.createElement('p'); p.className = 'aviso ' + this.aviso[0]; p.setAttribute('role', 'status'); p.textContent = this.aviso[1]; raiz.querySelector('main').prepend(p); this.aviso = null; }
+    },
+    confirmada(r) {
+        const c = this.cita, dd = r.querySelectorAll('.ficha dd'), dia = Agenda.largo(c.dia), viva = c.estado === 'confirmada';
+        r.querySelector('h1').textContent = viva ? 'Te esperamos el ' + dia : 'Esta cita está cancelada';
+        r.querySelector('.ficha').className = 'ficha estado-' + c.estado;
+        r.querySelector('.cuando strong').textContent = Agenda.hora(c.hora);
+        r.querySelector('.cuando').lastChild.nodeValue = ' ' + dia;
+        [c.nombreServicio, c.bici, Agenda.euros(c.precio)].forEach((t, i) => { dd[i].textContent = t; });
+        const acciones = r.querySelector('.acciones');
+        if (!viva) { acciones.previousElementSibling.remove(); acciones.outerHTML = '<a class="boton" href="/cita">Pedir otra cita</a>'; return; }
+        const enlace = acciones.querySelector('a'), junto = (h) => (c.dia + 'T' + h + '00').replace(/[-:]/g, '');
+        const [h, m] = c.hora.split(':').map(Number), final = h * 60 + m + c.min;
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Buje//Demostracion//ES', 'BEGIN:VEVENT', 'UID:' + c.id + '@buje.example', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), 'DTSTART:' + junto(c.hora), 'DTEND:' + junto(String(Math.floor(final / 60)).padStart(2, '0') + ':' + String(final % 60).padStart(2, '0')), 'SUMMARY:' + c.nombreServicio + ' en Buje (demostración)', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        enlace.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); enlace.download = 'cita.ics';
+        enlace.addEventListener('click', (e) => { e.stopPropagation(); if (window.claude) { e.preventDefault(); decirMuestra('El archivo del calendario se descarga en la web completa.'); } });
+    },
+    enviar(formulario, actual, boton) {
+        const accion = formulario.getAttribute('action') || '';
+        const dato = (n) => formulario.querySelector('[name$="[' + n + ']"]')?.value.trim() || '';
+        if (actual === '/entrar') return irA(Agenda.proximoDiaAbierto() === Agenda.hoy() ? '/panel' : '/panel?dia=' + Agenda.proximoDiaAbierto());
+        const estado = accion.match(/^\/panel\/citas\/(\d+)\/estado$/);
+        if (estado) {
+            const c = Agenda.buscarId(estado[1]);
+            c.estado = boton.value; c.tocada = true;
+            this.aviso = ['bien', c.nombre + ': ' + Agenda.ESTADOS[c.estado].toLowerCase() + '.'];
+            return irA(actual.startsWith('/panel?') || actual === '/panel' ? actual : '/panel?dia=' + c.dia, null, false, true);
+        }
+        if (/cancelar$/.test(accion)) { this.cita.estado = 'cancelada'; this.cita.tocada = true; return irA('/confirmada', null, false, true); }
+        const reserva = /^\/cita\//.test(actual);
+        if (!reserva && formulario.name !== 'cita_panel') return false;
+        const mal = [...formulario.elements].find((c) => c.required && !(c.type === 'checkbox' ? c.checked : c.value.trim()));
+        if (mal) { mal.focus(); decirMuestra('Falta un dato: ' + (mal.labels?.[0]?.textContent.trim() || 'revisa el formulario')); return true; }
+        const datos = Object.fromEntries(['nombre', 'telefono', 'bici', 'correo', 'notas'].map((n) => [n, dato(n)]));
+        const antes = /^\/panel\/citas\/\d+$/.test(actual) ? Agenda.buscarId(actual.split('/').pop()) : undefined;
+        const c = reserva ? Agenda.colocar(datos, this.pedida.servicio, this.pedida.inicio) : Agenda.colocar(datos, +dato('servicio'), dato('inicio'), +dato('mecanico') || 0, antes);
+        if (typeof c === 'string') { decirMuestra(c); return true; }
+        if (reserva) { this.cita = c; this.aviso = ['bien', 'Cita confirmada.']; return irA('/confirmada', null, false, true); }
+        this.aviso = ['bien', antes ? 'Cambios guardados.' : 'Cita apuntada.'];
+        return irA('/panel?dia=' + c.dia, null, false, true);
+    },
+};
+</script>
+<script src="js/muestra.js"></script><div style="position:relative;padding:16px 20px;background:#111;color:#fff;font:15px/1.5 system-ui,sans-serif;text-align:center">Demostración de Daniel Villegas. Empresa inventada: no se cobra ni se envía nada, y lo que escribas se queda en tu navegador. <a href="../" onclick="event.stopPropagation()" style="color:inherit">Más proyectos</a></div>
+</body>
+</html>
