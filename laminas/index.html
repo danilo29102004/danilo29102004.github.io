@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="robots" content="noindex">
+<meta name="description" content="Demostración de una tienda online: catálogo, prueba de color, carrito y panel.">
+<meta property="og:title" content="Láminas, tienda en PHP"><meta property="og:description" content="Demostración de una tienda online: catálogo, prueba de color, carrito y panel."><meta property="og:type" content="website">
+<meta property="og:url" content="https://danilo29102004.github.io/laminas/"><meta property="og:image" content="https://danilo29102004.github.io/img/laminas.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Láminas, tienda renovada</title>
+<link rel="stylesheet" href="css/tienda.css"></head>
+<body class="page-mainView"><a class="skip" href="#contenido">Ir al contenido</a>
+<header class="top"><a class="brand" href="index.php">Láminas</a><nav aria-label="Principal"></nav></header>
+<main id="contenido" tabindex="-1"><section class="hero">
+    <picture>
+        <source media="(max-width: 760px)" srcset="img/portada-movil.webp" width="1170" height="2100">
+        <img src="img/portada.webp" srcset="img/portada-1280.webp 1280w, img/portada.webp 2560w" sizes="100vw" width="2560" height="1440" fetchpriority="high" alt="La lámina Lazo de ocho, enmarcada en roble, en una pared con la luz de una ventana">
+    </picture>
+    <div class="hero-text">
+        <h1>La geometría de Granada, para tu pared</h1>
+        <p>Láminas de 30 × 40 cm inspiradas en los mosaicos nazaríes.</p>
+        <a class="button" href="#laminas">Ver las láminas</a>
+    </div>
+</section>
+
+<section class="trace" aria-labelledby="trazado">
+    <div class="trace-stage">
+        <div class="trace-text">
+            <h2 id="trazado">Cómo nace un lazo de ocho</h2>
+            <ol>
+                <li>Primero, una red de octógonos y cuadrados.</li>
+                <li>Del centro de cada lado salen dos líneas.</li>
+                <li>Al cruzarse, dentro de cada octógono aparece una estrella.</li>
+                <li>La línea se convierte en cinta y entra el color.</li>
+            </ol>
+        </div>
+        <div class="trace-art"><img src="img/trazado.svg" alt="Trazado completo del lazo de ocho" width="1000" height="1000" loading="lazy"></div>
+    </div>
+</section>
+
+<section class="closeup">
+    <img src="img/detalle.webp" srcset="img/detalle-1280.webp 1280w, img/detalle.webp 2560w" sizes="100vw" width="2560" height="1440" loading="lazy" alt="Detalle de la lámina y del canto del marco">
+    <div class="band">
+        <h2>Sigue una cinta con el dedo</h2>
+        <p>Pasa de una estrella a la siguiente y no se corta hasta el borde del papel. Así se reconoce un lazo bien trazado.</p>
+    </div>
+</section>
+
+<section id="laminas" aria-labelledby="catalogo">
+    <ul class="wall">
+        <li class="wall-title"><h2 id="catalogo">Elige tu trazado</h2></li>
+        <li class="tile wall-1 big">
+    <a href="index.php?c=product&amp;show=1">
+        <img class="framed" src="uploads/pajarita-marco.webp" srcset="uploads/pajarita-marco-600.webp 600w, uploads/pajarita-marco.webp 1200w" sizes="(max-width: 760px) 100vw, 50vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Pajarita</strong>
+            <span>24,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-2">
+    <a href="index.php?c=product&amp;show=2">
+        <img class="framed" src="uploads/hueso-marco.webp" srcset="uploads/hueso-marco-600.webp 600w, uploads/hueso-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Hueso</strong>
+            <span>24,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-3">
+    <a href="index.php?c=product&amp;show=3">
+        <img class="framed" src="uploads/lazo-de-ocho-marco.webp" srcset="uploads/lazo-de-ocho-marco-600.webp 600w, uploads/lazo-de-ocho-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Lazo de ocho</strong>
+            <span>28,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-4 big">
+    <a href="index.php?c=product&amp;show=4">
+        <img class="framed" src="uploads/estrella-y-cruz-marco.webp" srcset="uploads/estrella-y-cruz-marco-600.webp 600w, uploads/estrella-y-cruz-marco.webp 1200w" sizes="(max-width: 760px) 100vw, 50vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Estrella y cruz</strong>
+            <span>24,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-5">
+    <a href="index.php?c=product&amp;show=5">
+        <img class="framed" src="uploads/rueda-de-doce-marco.webp" srcset="uploads/rueda-de-doce-marco-600.webp 600w, uploads/rueda-de-doce-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Rueda de doce</strong>
+            <span>Agotada</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-6">
+    <a href="index.php?c=product&amp;show=6">
+        <img class="framed" src="uploads/lazo-de-doce-marco.webp" srcset="uploads/lazo-de-doce-marco-600.webp 600w, uploads/lazo-de-doce-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Lazo de doce</strong>
+            <span>28,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-7">
+    <a href="index.php?c=product&amp;show=7">
+        <img class="framed" src="uploads/estrella-de-seis-marco.webp" srcset="uploads/estrella-de-seis-marco-600.webp 600w, uploads/estrella-de-seis-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Estrella de seis</strong>
+            <span>24,00 €</span>
+        </span>
+    </a>
+</li>
+<li class="tile wall-8">
+    <a href="index.php?c=product&amp;show=8">
+        <img class="framed" src="uploads/lazo-en-blanco-marco.webp" srcset="uploads/lazo-en-blanco-marco-600.webp 600w, uploads/lazo-en-blanco-marco.webp 1200w" sizes="(max-width: 760px) 50vw, 25vw" alt="" width="1200" height="1500" loading="lazy">        <span class="tile-text">
+            <strong>Lazo en blanco</strong>
+            <span>22,00 €</span>
+        </span>
+    </a>
+</li>
+    </ul>
+</section>
+
+<section class="room">
+    <img src="img/casa.webp" srcset="img/casa-1280.webp 1280w, img/casa.webp 2560w" sizes="100vw" width="2560" height="1440" loading="lazy" alt="Tres láminas en fila sobre un banco de madera">
+    <div class="band">
+        <h2>Una sola, o tres en fila</h2>
+        <p>Todas miden lo mismo, así que combinan sin medir. En la página de cada lámina puedes verla sobre el color de tu pared.</p>
+    </div>
+</section></main>
+<footer><p class="brand">Láminas</p><p>Versión de muestra: guarda tus cambios solo en este navegador y no cobra ni envía nada. Las fotografías son imágenes generadas en 3D.</p></footer>
+<script src="js/datos.js"></script><script src="js/tienda.js"></script><script src="js/enlace.js"></script><div style="position:relative;padding:16px 20px;background:#111;color:#fff;font:15px/1.5 system-ui,sans-serif;text-align:center">Demostración de Daniel Villegas. Tienda inventada: no se cobra ni se envía nada, y lo que escribas se queda en tu navegador. <a href="../" style="color:inherit">Más proyectos</a> · <a href="https://github.com/danilo29102004/Despliegue-de-aplicaciones-web-WEB-PROFESOR-MEJORADA" style="color:inherit">Código</a></div>
+</body></html>

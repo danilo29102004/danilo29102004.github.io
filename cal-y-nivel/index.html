@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="description" content="Demostración: el cliente pide presupuesto en tres pasos y el dueño lo gestiona en su panel.">
+<meta property="og:title" content="Cal y Nivel, web de reformas con presupuestos"><meta property="og:description" content="Demostración: el cliente pide presupuesto en tres pasos y el dueño lo gestiona en su panel."><meta property="og:type" content="website">
+<meta property="og:url" content="https://danilo29102004.github.io/cal-y-nivel/"><meta property="og:image" content="https://danilo29102004.github.io/img/cal-y-nivel.jpg"><meta name="twitter:card" content="summary_large_image">
+
+<title>Cal y Nivel, reformas en Granada</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Schibsted Grotesk";src:url(letra/schibsted-grotesk.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{color-scheme:light;--azul:#1f3f9e;--noche:#14265f;--cielo:#e3eafc;--sol:#ffc933;--tinta:#141a30;--gris:#565d78;--linea:#cfd6ea;--rojo:#b3261e;--verde:#1b6e4b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:var(--barra,72px);scroll-behavior:auto}
+body{margin:0;background:#fff;color:var(--tinta);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ol,ul,dl,dd,fieldset{margin:0;padding:0;border:0}
+h1,h2{font-weight:800;line-height:1.06;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:clamp(34px,5.4vw,56px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:18px;line-height:1.3}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px;box-shadow:0 0 0 2px var(--tinta)}
+[hidden]{display:none!important}
+.band{padding:clamp(40px,6vw,80px) max(5vw,16px)}
+.in{max-width:1160px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 20px;border-radius:8px;border:2px solid var(--azul);background:var(--azul);color:#fff;font-weight:700;text-decoration:none;text-align:center}
+.btn.sol{background:var(--sol);border-color:var(--sol);color:var(--tinta)}
+.btn.claro{background:#fff;color:var(--azul)}
+.btn.wa{background:var(--verde);border-color:var(--verde)}
+
+/* barra de la demostración */
+#demo{position:sticky;top:0;z-index:20;background:var(--tinta);color:#fff;padding:8px max(3vw,12px)}
+#demo .in{display:flex;align-items:center;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
+#demo p{font-size:14px;line-height:1.3}
+#demo nav{display:flex;background:#fff2;border-radius:8px;padding:3px}
+#demo nav a{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:6px;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+#demo nav a[aria-current]{background:#fff;color:var(--tinta)}
+#demo b{background:var(--sol);color:var(--tinta);border-radius:99px;min-width:22px;padding:0 6px;text-align:center;font-size:13px;line-height:22px}
+
+/* web pública */
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.03em;color:inherit;text-decoration:none}
+.dos{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,64px);align-items:center}
+h1,h2{letter-spacing:-.035em}
+
+/* Portada y obra por fases. Son fotos fijas: nada se mueve al bajar. */
+.entrada{background:var(--azul);color:#fff;--m:max(5vw,16px);display:grid;grid-template-columns:39vw minmax(0,1fr);grid-template-rows:auto 1fr auto;height:calc(100vh - var(--barra,60px));height:calc(100svh - var(--barra,60px));min-height:560px}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 24px 18px var(--m)}
+.cab nav{display:flex;gap:18px;font-size:15px}.cab nav a{color:inherit;text-decoration:none;font-weight:500;padding:10px 0}
+.entrada>img{grid-area:1/2/4/3;width:100%;height:100%;object-fit:cover;object-position:62% 50%;display:block}
+.frase{align-self:center;padding:0 2.2vw 0 var(--m)}
+.frase h1{font-size:clamp(38px,min(4.7vw,9.4svh),84px);line-height:.98}
+.frase p,.fase p{font-size:clamp(17px,1.35vw,22px);line-height:1.45;margin:22px 0 28px;max-width:34ch}
+.regla{margin:0 2.2vw 30px var(--m)}
+/* el nivel de burbuja: centrado, como debe quedar una obra */
+.burbuja{display:block;height:26px;background:var(--sol);border-radius:4px;padding:6px 10px}
+.burbuja i{display:block;height:14px;border-radius:7px;background:#c6dc3c;position:relative;overflow:hidden}
+.burbuja i::before,.burbuja i::after{content:"";position:absolute;top:0;bottom:0}
+.burbuja i::before{left:calc(50% - 25px);width:50px;border:solid #141a3099;border-width:0 2px}
+.burbuja i::after{width:34px;border-radius:7px;background:#f4fbc4;left:calc(50% - 17px)}
+.regla div{display:flex;justify-content:space-between;gap:8px}
+.regla a{color:#fff;text-decoration:none;font-weight:500;font-size:clamp(13px,1.02vw,16px);padding:12px 0 8px;min-height:44px}
+.regla a:hover,.cab nav a:hover{text-decoration:underline;text-underline-offset:5px}
+#obra{background:var(--azul);color:#fff;--m:max(5vw,16px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px;border-top:8px solid #fff}
+.fase img{width:100%;height:auto;aspect-ratio:6/5;object-fit:cover;object-position:50% 60%;display:block}
+.fase>div{padding:clamp(26px,3.2vw,54px) var(--m) clamp(56px,7vw,110px)}
+.fase h2{font-size:clamp(34px,4.4vw,72px);line-height:1}
+.fase p{margin:16px 0 24px;max-width:38ch}
+
+#serv.band{padding-block:clamp(72px,10vw,150px)}
+#serv .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px 5vw}
+#serv h2,#como h2,#pedir h2{font-size:clamp(36px,4.6vw,68px);line-height:1}
+#serv ul{list-style:none;margin:0;padding:0;border-bottom:1px solid var(--linea)}
+#serv li{border-top:1px solid var(--linea)}
+#serv button{width:100%;background:none;border:0;text-align:left;padding:19px 0;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 24px}
+#serv strong{font-size:clamp(22px,2.2vw,32px);letter-spacing:-.02em;line-height:1.15}
+#serv button:hover strong{color:var(--azul);text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+#serv span{color:var(--gris)}
+#como{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--sol)}
+#como>img{width:100%;height:100%;min-height:640px;object-fit:cover;display:block}
+#como>div{padding:clamp(56px,7vw,110px) max(5vw,16px);align-self:center}
+#como ol{list-style:none;display:grid;gap:26px;margin-top:40px}
+#como h3{font-size:22px;letter-spacing:-.01em}#como li p{max-width:44ch}
+.nota{border:0;border-radius:8px;padding:20px;display:grid;gap:4px;margin-top:36px;background:#fff}
+.nota p{color:var(--gris);max-width:70ch}
+#pedir{background:var(--azul);color:#fff}#pedir.band{padding-block:clamp(72px,9vw,130px)}
+#pedir .dos{align-items:start}
+#pedir .lado p{margin-top:14px;font-size:18px;max-width:40ch}
+form,.hoja{background:#fff;color:var(--tinta);border-radius:12px;padding:clamp(18px,3vw,32px)}
+.prog{display:flex;gap:6px;margin-bottom:6px}.prog i{height:6px;flex:1;border-radius:3px;background:var(--linea)}.prog i.ya{background:var(--azul)}
+.paso{font-size:14px;color:var(--gris);margin-bottom:14px}
+form h3,.hoja h3{font-size:22px;margin-bottom:14px}
+.campo{display:block;margin-bottom:18px}
+.campo>b,legend{display:block;font-weight:700;margin-bottom:6px;padding:0}
+.campo small{display:block;color:var(--gris);font-size:14px}
+input:not([type=checkbox],[type=radio],[type=range],[type=file]),select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #7d86a5;border-radius:8px;background:#fff}
+textarea{min-height:104px;resize:vertical;display:block}
+.ops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.ops label{position:relative;display:flex;align-items:center;min-height:50px;padding:8px 12px;border:1.5px solid #7d86a5;border-radius:8px;font-weight:500;line-height:1.25;cursor:pointer}
+.ops input{position:absolute;opacity:0}
+.ops label:has(:checked){background:var(--azul);border-color:var(--azul);color:#fff}
+.ops label:has(:focus-visible){outline:3px solid var(--sol);outline-offset:2px}
+.fotos{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.foto{position:relative;width:92px;height:92px;border-radius:8px;overflow:hidden;background:var(--cielo);border:0;padding:0}
+.foto img,.foto svg{width:100%;height:100%;object-fit:cover;display:block}
+.foto button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.foto button::before{content:"×";background:var(--tinta);color:#fff;width:26px;height:26px;border-radius:50%;line-height:24px;font-size:20px;text-align:center}
+.mas{display:grid;place-items:center;width:100%;min-height:64px;border:2px dashed #7d86a5;border-radius:8px;font-weight:700;color:var(--azul);cursor:pointer;position:relative}
+.mas input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.mas:focus-within{outline:3px solid var(--sol)}
+.ok{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}.ok input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--azul)}
+.err{color:var(--rojo);font-weight:700;margin-bottom:12px}
+.fila{display:flex;gap:10px;flex-wrap:wrap}.fila .btn{flex:1 1 auto}
+.enlace{background:none;border:0;color:var(--azul);text-decoration:underline;min-height:44px;padding:0;font-weight:700}
+.msg{background:#dff3e4;border-radius:4px 12px 12px;padding:12px 14px;margin:6px 0 18px;white-space:pre-line}
+details{border-top:2px solid var(--linea)}details:last-child{border-bottom:2px solid var(--linea)}
+summary{cursor:pointer;font-weight:700;font-size:18px;padding:16px 0;min-height:44px}details p{padding-bottom:18px;max-width:65ch;color:var(--gris)}
+footer{background:var(--noche);color:#fff}footer .in{display:flex;flex-wrap:wrap;gap:20px 60px;justify-content:space-between}footer p{max-width:46ch}
+
+@media(min-width:861px){.tabs{flex-wrap:wrap}}
+/* aviso */
+#aviso{position:fixed;z-index:40;top:14px;left:50%;width:min(420px,calc(100vw - 24px));transform:translateX(-50%);background:#fff;color:var(--tinta);border:0;border-radius:18px;padding:14px 16px;text-align:left;box-shadow:0 12px 50px #0b153a80;display:grid;grid-template-columns:44px 1fr;gap:0 12px;animation:cae .5s cubic-bezier(.2,1.2,.4,1)}
+#aviso svg{grid-row:span 4;width:44px}#aviso small{color:var(--gris);font-size:13px}#aviso u{color:var(--azul);font-weight:700;margin-top:4px}
+@keyframes cae{from{transform:translate(-50%,-140%)}}
+#toast{position:fixed;z-index:41;bottom:16px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);background:var(--tinta);color:#fff;border-radius:10px;padding:6px 16px;display:flex;gap:16px;align-items:center;min-height:52px}
+#toast button{background:none;border:0;color:var(--sol);font-weight:700;min-height:44px}
+
+/* panel */
+#panel{background:var(--cielo);min-height:calc(100vh - 60px)}
+#panel.band{padding-block:24px 48px}
+#panel h1{font-size:clamp(28px,3.4vw,38px);margin-bottom:16px}
+.cif{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0;background:var(--azul);color:#fff;border-radius:12px;padding:16px 0}
+.cif div{padding:0 clamp(10px,2vw,24px)}.cif div+div{border-left:1px solid #fff5}
+.cif strong{display:block;font-size:clamp(21px,4vw,38px);line-height:1.2;font-weight:800;white-space:nowrap}
+.cif span{font-size:14px;line-height:1.3;display:block}
+.rec{background:var(--sol);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.rec ul{list-style:none}.rec li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px}
+.rec button{flex:none;min-height:44px;border:0;border-radius:8px;background:var(--tinta);color:#fff;font-weight:700;padding:0 16px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:-4px -4px 0}
+.tabs button{flex:none;min-height:44px;border:1.5px solid var(--azul);background:#fff;color:var(--azul);border-radius:99px;padding:0 14px;font-weight:700;font-size:15px}
+.tabs button[aria-pressed=true]{background:var(--azul);color:#fff}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:start}
+.lista{list-style:none;display:grid;gap:8px}
+.lista button{width:100%;text-align:left;background:#fff;border:2px solid #fff;border-radius:10px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:2px 12px}
+.lista button[aria-current]{border-color:var(--azul)}
+.lista strong{font-size:17px;line-height:1.3}.lista span{color:var(--gris);font-size:15px}.lista .tarde{color:var(--rojo);font-weight:700}
+.lista span:nth-child(even){justify-self:end}.est{align-self:start;border-radius:5px;padding:2px 8px;font-size:13px!important;font-weight:700;color:var(--tinta)!important;background:var(--cielo);white-space:nowrap}
+.est.nueva{background:var(--sol)}.est.ganada{background:var(--verde);color:#fff!important}.est.enviado{background:var(--azul);color:#fff!important}.est.perdida{background:#e4e5ea}
+.ficha h2{font-size:26px;margin-bottom:4px}
+.ficha dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:16px 0}.ficha dt{color:var(--gris)}.ficha dd{font-weight:500;overflow-wrap:anywhere}
+.cita{white-space:pre-line;overflow-wrap:anywhere;border-top:1px solid var(--linea);padding-top:14px}
+.sec{border-top:1px solid var(--linea);margin-top:20px;padding-top:18px}.sec>h3{font-size:18px;margin-bottom:10px}
+.est5{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:6px}
+.est5 button{min-height:48px;border:1.5px solid #7d86a5;background:#fff;border-radius:8px;font-weight:700;font-size:15px;line-height:1.2;padding:4px 6px}
+.est5 button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.hist{list-style:none;font-size:15px}.hist li{display:flex;justify-content:space-between;gap:12px;padding:5px 0}.hist time{color:var(--gris);flex:none}
+.ayuda{font-size:14px;color:var(--gris);margin-top:8px}
+.sim{margin-top:28px}
+#visor{border:0;padding:0;background:none;max-width:min(94vw,900px)}#visor::backdrop{background:#0b153add}
+#visor img,#visor svg{display:block;max-width:100%;max-height:80vh;width:auto;margin:auto;border-radius:8px}#visor svg{width:min(90vw,800px);height:auto}
+#visor button{display:flex;margin:12px auto 0}
+.volver{display:none}
+@media(max-width:860px){
+.dos,.cols{grid-template-columns:minmax(0,1fr)}
+.abierta .prev,#panel:has(.abierta) :is(#cif,#rec){display:none}.cols:not(.abierta) .ficha{display:none}.abierta .lista{display:none}.volver{display:inline-block}
+#serv .in,#como{grid-template-columns:minmax(0,1fr)}#como>img{min-height:0;aspect-ratio:1}
+}
+/* pantalla en vertical: la obra arriba, el texto debajo */
+@media(max-aspect-ratio:1/1){
+#obra{--alto:39svh}
+.entrada{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto;height:auto;min-height:0}
+.cab{padding:12px var(--m)}.entrada>img{grid-area:2/1;height:auto;aspect-ratio:1/1}
+.frase{grid-row:3;padding:26px var(--m) 30px}.frase h1{font-size:clamp(31px,8.8vw,72px)}.regla{grid-row:4;margin:0 var(--m) 22px}.regla a{font-size:14px}
+#obra{grid-template-columns:minmax(0,1fr)}.fase>div{padding:24px var(--m) 56px}.fase h2{font-size:clamp(31px,8.8vw,72px)}
+}
+@media(max-width:560px){
+.entrada .cab nav{display:none}#demo .in{justify-content:center}#demo nav{width:100%}#demo nav a{flex:1;justify-content:center;padding:0 6px}
+.fase .btn,.frase .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="marca" viewBox="0 0 44 44"><path d="M0 0h44v44H0z" fill="#ffc933"/><path d="M6 16h32v12H6z" fill="#141a30"/><path d="M15 16h14v12H15z" fill="#fff"/><circle cx="22" cy="22" r="4" fill="#1f3f9e"/></symbol></defs></svg>
+
+<header id="demo"><div class="in"><p><strong>Demostración.</strong> Empresa y datos inventados.</p>
+<nav aria-label="Cambiar de vista"><a href="#inicio" id="irWeb">Web para clientes</a><a href="#panel" id="irPanel">Panel del dueño <b id="num"></b></a></nav></div></header>
+
+<main id="web">
+<section class="entrada"><div class="cab"><a class="logo" href="#inicio"><svg width="34" height="34" style="border-radius:5px" aria-hidden="true"><use href="#marca"/></svg>Cal y Nivel</a><nav aria-label="Secciones"><a href="#serv">Qué hacemos</a><a href="#como">Cómo trabajamos</a></nav></div>
+<div class="frase"><h1 id="inicio">Reformas e instalaciones en Granada y alrededores</h1><p>Cuéntanos qué quieres arreglar, mándanos un par de fotos y te contestamos con los siguientes pasos.</p><a class="btn sol" href="#pedir">Pedir presupuesto</a></div>
+<img src="obra/fase0.webp" alt="Baño terminado: azulejo azul vertical, mueble de roble y ducha con mampara" width="2400" height="2150" fetchpriority="high">
+<nav class="regla" aria-label="Fases de la obra"><span class="burbuja" aria-hidden="true"><i></i></span><div><a href="#fase1">Fontanería</a><a href="#fase2">Electricidad</a><a href="#fase3">Alicatado</a><a href="#fase4">Terminado</a></div></nav>
+</section>
+
+<section id="obra">
+<article class="fase" id="fase1"><img src="obra/fase1.webp" alt="Pared de ladrillo con tuberías de agua y desagüe a la vista" width="2400" height="2150" loading="lazy"><div><h2>Fontanería</h2><p>Agua fría, agua caliente y desagües. Todo se prueba antes de cerrar la pared, que es cuando un arreglo cuesta poco.</p><a class="btn sol" href="#pedir" data-tipo="Fontanería">Presupuesto de fontanería</a></div></article>
+<article class="fase" id="fase2"><img src="obra/fase2.webp" alt="La misma pared con los tubos y cajas de la instalación eléctrica" width="2400" height="2150" loading="lazy"><div><h2>Electricidad</h2><p>Tubos, cajas y mecanismos donde los vas a usar. El espejo con luz se decide ahora, no al final.</p><a class="btn sol" href="#pedir" data-tipo="Electricidad">Presupuesto de electricidad</a></div></article>
+<article class="fase" id="fase3"><img src="obra/fase3.webp" alt="El baño a medio alicatar, con la pared enlucida" width="2400" height="2150" loading="lazy"><div><h2>Alicatado y suelo</h2><p>Pared recta, azulejo a nivel y juntas que coinciden. Aquí se nota si lo de debajo está bien hecho.</p><a class="btn sol" href="#pedir" data-tipo="Baño">Presupuesto de baño</a></div></article>
+<article class="fase" id="fase4"><img src="obra/detalle-lavabo.webp" alt="Detalle del baño terminado: encimera blanca, mueble de roble y azulejo azul" width="1600" height="1200" loading="lazy"><div><h2>Listo para usar</h2><p>Mampara, mueble, grifería y luz. Un solo equipo desde la primera roza hasta la última toalla.</p><a class="btn sol" href="#pedir" data-tipo="Reforma completa">Presupuesto de reforma completa</a></div></article>
+</section>
+
+<section id="serv" class="band"><div class="in"><h2>¿Qué necesitas?</h2><ul id="servs"></ul></div></section>
+
+<section id="como"><img src="obra/detalle-obra.webp" alt="" loading="lazy" width="1600" height="1600"><div><h2>Del primer mensaje al fin de obra</h2><ol>
+<li><h3>Nos cuentas la obra</h3><p>Rellenas la petición desde el móvil, con fotos si las tienes.</p></li>
+<li><h3>Hablamos y lo vemos</h3><p>Te contestamos por WhatsApp o por teléfono y, si hace falta, vamos a medir.</p></li>
+<li><h3>Presupuesto por escrito</h3><p>Recibes el precio y lo que incluye antes de empezar nada.</p></li></ol></div></section>
+
+<section id="pedir" class="band"><div class="in dos"><div class="lado"><h2>Pide tu presupuesto</h2><p>Son tres pasos cortos. Las fotos ayudan mucho a calcular mejor.</p><p style="font-size:16px">Esto es una prueba: lo que escribas y las fotos se guardan solo en este navegador. No se envía a nadie.</p></div>
+<div><form id="f" novalidate>
+<div class="prog" aria-hidden="true"><i></i><i></i><i></i></div><p class="paso" id="pasoT"></p>
+<div data-p="0"><fieldset><legend><h3 tabindex="-1">¿Qué quieres hacer?</h3></legend><div class="ops" id="tipos"></div></fieldset>
+<label class="campo" for="desc"><b>Cuéntanoslo con tus palabras</b><textarea id="desc" maxlength="800" placeholder="Por ejemplo: cambiar la bañera por un plato de ducha"></textarea></label></div>
+<div data-p="1" hidden><h3 tabindex="-1">¿Dónde es y para cuándo?</h3>
+<label class="campo" for="zona"><b>Municipio</b><select id="zona"></select></label>
+<fieldset><legend>¿Cuándo te gustaría empezar?</legend><div class="ops" id="plazos"></div></fieldset>
+<div class="campo"><b>Fotos (opcional, hasta 4)</b><label class="mas">Añadir fotos<input type="file" id="fot" accept="image/*" multiple aria-label="Añadir fotos"></label><div class="fotos" id="fotos"></div></div></div>
+<div data-p="2" hidden><h3 tabindex="-1">¿Cómo te contestamos?</h3>
+<label class="campo" for="nom"><b>Tu nombre</b><input id="nom" autocomplete="name" maxlength="60"></label>
+<label class="campo" for="tel"><b>Tu teléfono</b><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20"></label>
+<fieldset><legend>Prefiero que me contestéis por</legend><div class="ops" id="vias"></div></fieldset>
+<label class="ok" for="ok"><input type="checkbox" id="ok"><span>Acepto que usen mis datos para contestar a esta petición.</span></label>
+<button type="button" class="enlace" id="ej">Rellenar con datos de ejemplo</button></div>
+<p class="err" id="err" role="alert" hidden></p>
+<div class="fila"><button type="button" class="btn claro" id="atras">Atrás</button><button class="btn" id="sig">Siguiente</button></div>
+</form>
+<div class="hoja" id="hecho" hidden tabindex="-1"></div></div></div></section>
+
+<section class="band"><div class="in dos" style="align-items:start"><h2>Antes de pedir presupuesto</h2><div>
+<details open><summary>¿Tengo que saber las medidas?</summary><p>No. Con una idea aproximada y alguna foto basta para empezar. Si la obra sigue adelante, vamos a medir.</p></details>
+<details><summary>¿Trabajáis fuera de Granada capital?</summary><p>Sí, en los pueblos del Área Metropolitana. Si el tuyo no sale en la lista, elige «Otro municipio» y lo miramos.</p></details>
+<details><summary>¿Puedo pedir solo una parte?</summary><p>Sí. Puedes pedir una instalación suelta, como cambiar el cuadro eléctrico, sin hacer una reforma completa.</p></details></div></div></section>
+<footer class="band"><div class="in"><div><div class="logo">Cal y Nivel</div><p>Reformas e instalaciones. Granada y Área Metropolitana.</p></div><p>Empresa inventada para enseñar cómo funciona esta web. El baño está hecho en 3D, no es una obra real; aquí irían las fotos y reseñas de la empresa. En una web real, aquí van los datos de contacto, el aviso legal y la política de privacidad.</p></div></footer>
+</main>
+
+<main id="panel" class="band" hidden><div class="in">
+<h1>Peticiones de presupuesto</h1>
+<div class="cif" id="cif"></div><div id="rec"></div>
+<div class="cols" id="cols"><div class="prev"><div class="tabs" id="tabs"></div><ul class="lista" id="lista"></ul></div><section class="hoja ficha" id="ficha" aria-label="Detalle de la petición"></section></div>
+<div class="nota sim"><h3>Prueba los recordatorios</h3><p>Una petición nueva avisa si pasan 2 días sin contestar. Un presupuesto enviado avisa a los 5 días sin respuesta. Adelanta el reloj de la demostración para verlo.</p><div class="fila" style="margin-top:10px"><button class="btn" id="mas2" style="flex:0 1 auto">Adelantar 2 días</button><button class="btn claro" id="reset" style="flex:0 1 auto">Empezar de nuevo</button></div><p class="ayuda" id="reloj"></p></div>
+</div></main>
+
+<button id="aviso" hidden></button><div id="toast" role="status" hidden></div>
+<dialog id="visor" aria-label="Foto ampliada"><div></div><button class="btn sol">Cerrar</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i),DIA=864e5,K='cal-y-nivel-demo-2';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIPOS=[['Baño','Ducha, alicatado, sanitarios','M6 24h32v4c0 6-4 9-9 9H15c-5 0-9-3-9-9zM10 24V11c0-6 9-6 9 0M14 37v3M30 37v3'],['Cocina','Muebles, encimera, tomas','M6 20h32v18H6zM22 20v18M6 27h32M13 14c-3-3 3-4 0-8M22 14c-3-3 3-4 0-8M31 14c-3-3 3-4 0-8'],['Reforma completa','Piso o casa entera','M5 21L22 7l17 14M10 18v20h24V18M18 38V27h8v11'],['Electricidad','Cuadro, enchufes, luces','M25 5L11 25h10l-2 14 14-20H23z'],['Fontanería','Tuberías, fugas, calentador','M5 17h18c6 0 10 4 10 10v3h-9v-3H5zM14 17V9M8 9h12M29 35c-3 4 3 6 3 2 0-1-1-2-1.500-3z'],['Climatización','Aire acondicionado, calefacción','M5 9h34v13H5zM11 16h16M13 28c-3 4 3 5 0 9M22 28c-3 4 3 5 0 9M31 28c-3 4 3 5 0 9']];
+const ZONAS=['Granada','Albolote','Armilla','Atarfe','Churriana de la Vega','Huétor Vega','La Zubia','Las Gabias','Maracena','Ogíjares','Otro municipio'];
+const PLAZOS=['Cuanto antes','En 1 a 3 meses','Más adelante','Solo quiero una idea'],VIAS=['WhatsApp','Llamada'];
+const EST={nueva:'Nueva',contestada:'Contestada',enviado:'Presupuesto enviado',ganada:'Ganada',perdida:'No salió'};
+const ops=(id,n,a)=>$(id).innerHTML=a.map((t,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${t}">${t}</label>`).join('');
+ops('tipos','tipo',TIPOS.map(t=>t[0]));ops('plazos','plazo',PLAZOS);ops('vias','via',VIAS);$('via0').checked=true;
+$('zona').innerHTML='<option value="">Elige uno</option>'+ZONAS.map(z=>`<option>${z}</option>`).join('');
+$('servs').innerHTML=TIPOS.map((t,i)=>`<li><button data-t="${i}"><strong>${t[0]}</strong><span>${t[1]}</span></button></li>`).join('');
+
+// Datos: solo en este navegador
+const semilla=()=>{const t=Date.now(),h=(d,x)=>[t-d*DIA,x];return{off:0,sig:6,sel:null,fil:'todas',ps:[
+{id:5,tipo:'Electricidad',zona:'Armilla',plazo:'Cuanto antes',via:'WhatsApp',nom:'Marta (ejemplo)',tel:'600 ··· ··1',desc:'Salta el diferencial cada vez que ponemos el horno. El cuadro es el original del piso.',fotos:[],est:'nueva',notas:'',imp:'',h:[h(.12,'Petición recibida')]},
+{id:4,tipo:'Baño',zona:'La Zubia',plazo:'En 1 a 3 meses',via:'WhatsApp',nom:'Antonio (ejemplo)',tel:'600 ··· ··2',desc:'Tenemos el baño a medias, con la pared abierta y las tuberías a la vista. Queremos terminarlo con plato de ducha.',fotos:['#d1','#d2'],est:'nueva',notas:'',imp:'',h:[h(3.1,'Petición recibida')]},
+{id:3,tipo:'Climatización',zona:'Granada',plazo:'En 1 a 3 meses',via:'Llamada',nom:'Lucía (ejemplo)',tel:'600 ··· ··3',desc:'Aire acondicionado para salón y dos dormitorios. Cuarto piso con ascensor.',fotos:[],est:'contestada',notas:'Visita para medir el jueves por la tarde.',imp:'',h:[h(4.2,'Petición recibida'),h(3.9,'Pasa a Contestada')]},
+{id:2,tipo:'Cocina',zona:'Maracena',plazo:'Más adelante',via:'WhatsApp',nom:'Rafael (ejemplo)',tel:'600 ··· ··4',desc:'Cambiar muebles y encimera y mover el fregadero a la otra pared.',fotos:[],est:'enviado',notas:'',imp:'6400',h:[h(12,'Petición recibida'),h(11.8,'Pasa a Contestada'),h(6.3,'Pasa a Presupuesto enviado')]},
+{id:1,tipo:'Fontanería',zona:'Ogíjares',plazo:'Cuanto antes',via:'Llamada',nom:'Carmen (ejemplo)',tel:'600 ··· ··5',desc:'Cambiar el termo, que pierde agua por abajo.',fotos:[],est:'ganada',notas:'',imp:'480',h:[h(16,'Petición recibida'),h(15.9,'Pasa a Contestada'),h(15,'Pasa a Presupuesto enviado'),h(14,'Pasa a Ganada')]}]}};
+let D;try{D=JSON.parse(localStorage.getItem(K))}catch{}if(!D?.ps)D=semilla();
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(D))}catch{toast('Este navegador no deja guardar más. Tus cambios se perderán al cerrar.')}};
+const ahora=()=>Date.now()+D.off,ult=p=>p.h[p.h.length-1][0],dias=p=>(ahora()-ult(p))/DIA;
+const eur=n=>Number(n||0).toLocaleString('es-ES',{useGrouping:'always'})+' €';
+const hace=ms=>{const m=Math.max(0,ahora()-ms)/6e4;return m<1?'ahora mismo':m<60?`hace ${Math.floor(m)} min`:m<1440?`hace ${Math.floor(m/60)} h`:m<2880?'hace 1 día':`hace ${Math.floor(m/1440)} días`};
+const aviso2=p=>p.est=='nueva'&&dias(p)>=2?`${p.nom}: ${Math.floor(dias(p))} días sin contestar`:p.est=='enviado'&&dias(p)>=5?`${p.nom}: ${Math.floor(dias(p))} días sin responder a tu presupuesto`:'';
+const foto=s=>s[0]=='#'?`<img src="obra/${s=='#d1'?'detalle-obra':'fase1'}.webp" alt="Foto de ejemplo">`:`<img src="${esc(s)}" alt="Foto de la obra">`;
+
+// Vistas
+const ruta=()=>{const pan=location.hash=='#panel';$('web').hidden=pan;$('panel').hidden=!pan;$('irWeb').toggleAttribute('aria-current',!pan);$('irPanel').toggleAttribute('aria-current',pan);
+if(pan){pinta();scrollTo(0,0);$('aviso').hidden=true}else{const e=$(location.hash.slice(1));e&&e.id!='inicio'?e.scrollIntoView():scrollTo(0,0)}};
+addEventListener('hashchange',ruta);
+
+// Los botones de cada fase llevan al formulario con el trabajo ya elegido
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barra',$('demo').offsetHeight+'px')).observe($('demo'));
+$('web').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const h=a.hash.slice(1);e.preventDefault();if(a.dataset.tipo){otra();document.querySelector(`[name=tipo][value="${a.dataset.tipo}"]`).checked=true}h=='inicio'?scrollTo(0,0):$(h)?.scrollIntoView()});
+
+// Formulario
+let paso=0,fs=[];
+const F=()=>({tipo:document.querySelector('[name=tipo]:checked')?.value,plazo:document.querySelector('[name=plazo]:checked')?.value,via:document.querySelector('[name=via]:checked')?.value,desc:$('desc').value.trim(),zona:$('zona').value,nom:$('nom').value.trim(),tel:$('tel').value.trim()});
+const verPaso=(n,foco)=>{paso=n;document.querySelectorAll('[data-p]').forEach(e=>e.hidden=e.dataset.p!=n);document.querySelectorAll('.prog i').forEach((e,i)=>e.className=i<=n?'ya':'');$('pasoT').textContent=`Paso ${n+1} de 3`;$('atras').hidden=!n;$('sig').textContent=n<2?'Siguiente':'Enviar petición';$('err').hidden=true;if(foco){$('f').scrollIntoView({block:'start'});document.querySelector(`[data-p="${n}"] h3`).focus({preventScroll:true})}};
+const falta=()=>{const v=F();return paso==0?(!v.tipo?['Elige qué quieres hacer.','tipo0']:!v.desc?['Cuéntanos un poco la obra, aunque sea una frase.','desc']:0):paso==1?(!v.zona?['Elige el municipio.','zona']:!v.plazo?['Elige cuándo te gustaría empezar.','plazo0']:0):!v.nom?['Escribe tu nombre.','nom']:v.tel.replace(/\D/g,'').length<9?['Escribe un teléfono de 9 cifras.','tel']:!$('ok').checked?['Marca la casilla para que puedan contestarte.','ok']:0};
+$('f').onsubmit=e=>{e.preventDefault();const x=falta();if(x){$('err').textContent=x[0];$('err').hidden=false;$(x[1]).focus();return}paso<2?verPaso(paso+1,1):envia()};
+$('atras').onclick=()=>verPaso(paso-1,1);
+$('servs').onclick=e=>{const b=e.target.closest('button');if(!b)return;otra();$('tipo'+b.dataset.t).checked=true;$('pedir').scrollIntoView()};
+$('ej').onclick=()=>{$('nom').value='Elena (ejemplo)';$('tel').value='600 000 000';$('ok').checked=true;$('err').hidden=true};
+const pintaFotos=()=>$('fotos').innerHTML=fs.map((s,i)=>`<div class="foto">${foto(s)}<button type="button" data-i="${i}" aria-label="Quitar foto ${i+1}"></button></div>`).join('');
+$('fotos').onclick=e=>{const b=e.target.closest('button');if(b){fs.splice(b.dataset.i,1);pintaFotos()}};
+const reduce=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image;im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.7))};im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u});
+$('fot').onchange=async e=>{const l=[...e.target.files];e.target.value='';let mal=0;for(const f of l){if(fs.length>=4){toast('Puedes añadir 4 fotos como máximo.');break}try{fs.push(await reduce(f))}catch{mal++}}if(mal)toast('Una de las fotos no se puede abrir. Prueba con JPG o PNG.');pintaFotos()};
+const otra=()=>{if($('f').hidden){$('f').reset();$('via0').checked=true;fs=[];pintaFotos();$('hecho').hidden=true;$('f').hidden=false}verPaso(0)};
+const envia=()=>{const p={...F(),id:D.sig++,fotos:fs,est:'nueva',notas:'',imp:'',h:[[ahora(),'Petición recibida']]};D.ps.unshift(p);D.sel=p.id;D.fil='todas';guarda();cuenta();
+$('f').hidden=true;const h=$('hecho');h.hidden=false;h.innerHTML=`<h3>Hemos recibido tu petición</h3><p>Este es el mensaje que le llegaría a ${esc(p.nom)}:</p><p class="msg">${esc(`Hola, ${p.nom}. Hemos recibido tu petición (${p.tipo}, ${p.zona}). La miramos y te contestamos por ${p.via=='Llamada'?'teléfono':'WhatsApp'}.\nCal y Nivel`)}</p><p style="margin-bottom:16px">A la vez, el dueño recibe un aviso con todos los datos.</p><div class="fila"><a class="btn" href="#panel">Ver qué recibe el dueño</a><button class="btn claro" id="otra">Hacer otra petición</button></div><p class="ayuda">Mensajes simulados: en esta demostración no se envía nada.</p>`;$('otra').onclick=otra;h.scrollIntoView({block:'center'});h.focus({preventScroll:true});
+setTimeout(()=>{if(location.hash=='#panel')return;const a=$('aviso');a.innerHTML=`<svg viewBox="0 0 44 44" style="border-radius:10px" aria-hidden="true"><use href="#marca"/></svg><small>Así le llega al dueño (simulado)</small><strong>Nueva petición: ${esc(p.tipo)} en ${esc(p.zona)}</strong><span>${esc(p.nom)}, ${esc(p.plazo.toLowerCase())}${p.fotos.length?`, ${p.fotos.length} foto${p.fotos.length>1?'s':''}`:''}</span><u>Abrir la petición</u>`;a.hidden=false;clearTimeout(a.t);a.t=setTimeout(()=>a.hidden=true,12000)},900)};
+$('aviso').onclick=()=>{$('aviso').hidden=true;location.hash='panel'};
+
+// Panel
+const cuenta=()=>{const n=D.ps.filter(p=>p.est=='nueva').length;$('num').textContent=n;$('num').hidden=!n;$('num').setAttribute('aria-label',n+' sin contestar')};
+const suma=e=>eur(D.ps.filter(p=>p.est==e).reduce((s,p)=>s+Number(p.imp||0),0));
+const pintaLista=()=>{cuenta();const c=e=>D.ps.filter(p=>p.est==e).length;
+$('cif').innerHTML=`<div><strong>${c('nueva')}</strong><span>sin contestar</span></div><div><strong>${suma('enviado')}</strong><span>en presupuestos enviados</span></div><div><strong>${suma('ganada')}</strong><span>en trabajos ganados</span></div>`;
+const r=D.ps.filter(aviso2);$('rec').innerHTML=r.length?`<div class="rec" role="status"><h3>${r.length==1?'Tienes 1 recordatorio':`Tienes ${r.length} recordatorios`}</h3><ul>${r.map(p=>`<li><span>${esc(aviso2(p))}</span><button data-id="${p.id}">Ver</button></li>`).join('')}</ul></div>`:'';
+$('tabs').innerHTML=[['todas','Todas',D.ps.length],...Object.entries(EST).map(([k,t])=>[k,t,c(k)])].map(([k,t,n])=>`<button data-f="${k}" aria-pressed="${D.fil==k}">${t} ${n}</button>`).join('');
+const l=D.ps.filter(p=>D.fil=='todas'||p.est==D.fil);
+$('lista').innerHTML=l.map(p=>`<li><button data-id="${p.id}" ${p.id==D.sel?'aria-current="true"':''}><strong>${esc(p.tipo)} en ${esc(p.zona)}</strong><span class="est ${p.est}">${EST[p.est]}</span><span>${esc(p.nom)}</span><span class="${aviso2(p)?'tarde':''}">${hace(p.h[0][0])}</span></button></li>`).join('')||'<li>No hay peticiones en este estado.</li>';
+$('reloj').textContent=D.off?`Reloj de la demostración adelantado ${D.off/DIA} días.`:''};
+const texto=p=>p.est=='enviado'?`Hola, ${p.nom.replace(' (ejemplo)','')}. Soy de Cal y Nivel. ¿Has podido ver el presupuesto que te mandé? Si tienes alguna duda, te la resuelvo por aquí.`:`Hola, ${p.nom.replace(' (ejemplo)','')}. Soy de Cal y Nivel. He visto tu petición (${p.tipo}, ${p.zona}). ¿Qué día te viene bien que pasemos a verlo?`;
+const wa=t=>'https://wa.me/?text='+encodeURIComponent(t);
+const pintaFicha=()=>{const p=D.ps.find(p=>p.id==D.sel);$('cols').classList.toggle('abierta',!!p);if(!p){$('ficha').innerHTML='<h3>Elige una petición</h3><p>Aquí verás los datos, las fotos y el botón para contestar.</p>';return}
+$('ficha').innerHTML=`<button class="enlace volver" id="volver">Volver a la lista</button><h2>${esc(p.tipo)} en ${esc(p.zona)}</h2><span class="est ${p.est}">${EST[p.est]}</span>
+<dl><dt>Cliente</dt><dd>${esc(p.nom)}</dd><dt>Teléfono</dt><dd>${esc(p.tel)}</dd><dt>Prefiere</dt><dd>${esc(p.via)}</dd><dt>Para cuándo</dt><dd>${esc(p.plazo)}</dd></dl><p class="cita">${esc(p.desc)}</p>
+${p.fotos.length?`<div class="fotos">${p.fotos.map((s,i)=>`<button class="foto" data-v="${i}" aria-label="Ampliar foto ${i+1}">${foto(s)}</button>`).join('')}</div>`:''}
+<div class="sec"><h3>Contestar</h3><textarea id="resp" aria-label="Mensaje para el cliente" style="margin-bottom:10px">${esc(texto(p))}</textarea><a class="btn wa" id="wa" target="_blank" rel="noopener" href="${esc(wa(texto(p)))}" style="width:100%">Contestar por WhatsApp</a><p class="ayuda">En la web real se abre directamente el chat de ese cliente. Aquí eliges tú el chat; puedes mandártelo a ti para probar.</p></div>
+<div class="sec"><h3>Estado</h3><div class="est5">${Object.entries(EST).map(([k,t])=>`<button data-e="${k}" aria-pressed="${p.est==k}">${t}</button>`).join('')}</div>
+<label class="campo" for="imp" style="margin:16px 0 0"><b>Importe del presupuesto (€)</b><input id="imp" type="number" min="0" step="1" inputmode="numeric" value="${esc(p.imp)}"></label>
+<label class="campo" for="notas" style="margin:16px 0 0"><b>Notas para ti</b><textarea id="notas" maxlength="600" placeholder="Por ejemplo: llamar por la tarde">${esc(p.notas)}</textarea></label></div>
+<div class="sec"><h3>Historial</h3><ul class="hist">${p.h.map(([t,x])=>`<li><span>${esc(x)}</span><time>${hace(t)}</time></li>`).join('')}</ul></div>`};
+const pinta=()=>{pintaLista();pintaFicha()};
+const pon=(p,e)=>{if(p.est==e)return;const a=p.est,h=p.h.slice();p.est=e;p.h.push([ahora(),'Pasa a '+EST[e]]);guarda();pinta();toast(`Marcada como «${EST[e]}».`,()=>{p.est=a;p.h=h;guarda();pinta()})};
+const abre=id=>{D.sel=id;guarda();pinta();if(innerWidth<=860)$('cols').scrollIntoView()};
+$('lista').onclick=$('rec').onclick=e=>{const b=e.target.closest('[data-id]');if(b)abre(+b.dataset.id)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){const x=$('tabs').scrollLeft;D.fil=b.dataset.f;guarda();pintaLista();$('tabs').scrollLeft=x}};
+$('ficha').oninput=e=>{const p=D.ps.find(p=>p.id==D.sel);if(e.target.id=='resp')$('wa').href=wa(e.target.value);else{p[e.target.id]=e.target.value;guarda();if(e.target.id=='imp')pintaLista()}};
+$('ficha').onclick=e=>{const p=D.ps.find(p=>p.id==D.sel),b=e.target.closest('button,a');if(!b)return;
+if(b.id=='volver'){D.sel=null;guarda();pinta();$('cols').scrollIntoView()}
+else if(b.id=='wa')setTimeout(()=>{if(p.est=='nueva')pon(p,'contestada');else if(p.est=='enviado'){p.h.push([ahora(),'Recordatorio al cliente']);guarda();pinta()}},50);
+else if(b.dataset.e)pon(p,b.dataset.e);
+else if(b.dataset.v){$('visor').firstElementChild.innerHTML=foto(p.fotos[b.dataset.v]);$('visor').showModal()}};
+$('visor').onclick=e=>{if(!e.target.closest('div'))$('visor').close()};
+$('mas2').onclick=()=>{const a=D.ps.filter(aviso2).length;D.off+=2*DIA;if(innerWidth<=860)D.sel=null;guarda();pinta();const n=D.ps.filter(aviso2).length-a;toast(n>0?`Han pasado 2 días. Hay ${n==1?'1 recordatorio nuevo':n+' recordatorios nuevos'}.`:'Han pasado 2 días.');$('panel').scrollIntoView()};
+$('reset').onclick=()=>{const v=D;D=semilla();guarda();pinta();$('panel').scrollIntoView();toast('Demostración como al principio.',()=>{D=v;guarda();pinta()})};
+function toast(t,des){const e=$('toast');e.textContent=t;if(des){const b=document.createElement('button');b.textContent='Deshacer';b.onclick=()=>{e.hidden=true;des()};e.append(b)}e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,6000)}
+
+// Conserva lo escrito si la página se actualiza
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({v:F(),paso,fs,ok:$('ok').checked,hecho:$('f').hidden}));
+const arranca=d=>{verPaso(0);if(d?.v&&!d.hecho){for(const k of['desc','zona','nom','tel'])$(k).value=d.v[k]||'';for(const k of['tipo','plazo','via'])document.querySelectorAll(`[name=${k}]`).forEach(r=>r.checked=r.value==d.v[k]);$('ok').checked=!!d.ok;fs=d.fs||[];pintaFotos();verPaso(d.paso||0)}cuenta();ruta()};
+hot?.ready?hot.ready(arranca):arranca(hot?.data);
+}
+</script><div style="position:relative;padding:16px 20px;background:#111;color:#fff;font:15px/1.5 system-ui,sans-serif;text-align:center">Demostración de Daniel Villegas. Empresa inventada: no se cobra ni se envía nada, y lo que escribas se queda en tu navegador. <a href="../" style="color:inherit">Más proyectos</a></div>
+</body></html>
